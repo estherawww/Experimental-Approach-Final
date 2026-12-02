@@ -302,6 +302,11 @@ def main():
     participant_id = exp.subject
     block_order = get_block_order(participant_id)
 
+
+    # Create the data file header (column names, block order, screen size)
+    # I wrote this here because the block order has to be known first (it's written into the header)
+    setup_data_file(exp, block_order)
+
     print("Participant:", participant_id)
     print("Block order:", block_order)
 
