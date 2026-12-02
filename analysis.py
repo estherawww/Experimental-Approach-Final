@@ -4,11 +4,12 @@ Reads all participants' data files from data/, checks the design,
 and summarizes accuracy by closure (open/closed) and location (same/different object).
 """
 import glob
+import os
 
 import pandas as pd
 
 DATA_DIR = "data"
-
+RESULTS_DIR = "results"
 
 def load_data(data_dir=DATA_DIR):
     """Read every .xpd file in data_dir and combine them into one table."""
@@ -50,9 +51,22 @@ def accuracy_table(data):
     print(acc.round(1).to_string())
     return acc
 
+def save_results(acc):
+    """Save accuracy per participant and the group mean to the results folder."""
+    os.makedirs(RESULTS_DIR, exist_ok=True)
+    acc.round(1).to_csv(f"{RESULTS_DIR}/accuracy_by_participant.csv")
+
+    group_mean = acc.groupby("closure").mean().round(1)
+    group_mean.to_csv(f"{RESULTS_DIR}/accuracy_group_mean.csv")
+
+    print("\nGroup mean accuracy (% correct):")
+    print(group_mean.to_string())
+    print("Paper (Scholl et al., 2005): closed 78.1 same vs 70.9 different; "
+          "open 78.0 same vs 73.5 different")
+    return group_mean
 
 if __name__ == "__main__":
     data = load_data()
     check_design(data)
-    accuracy_table(data)
-    
+    acc = accuracy_table(data)
+    save_results(acc)
