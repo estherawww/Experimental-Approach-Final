@@ -4,10 +4,10 @@ import random
 #product automatically generates all possible combinations of experimental conditions
 from itertools import product
 
-from expyriment import design, control
+from expyriment import design, control, stimuli
 
 #importing keyboard constants (Expyriment's built-in identifiers for F and J keys)
-from expyriment.misc.constants import K_f, K_j
+from expyriment.misc.constants import K_f, K_j, K_SPACE
 
 # Import Flo's stimulus functions
 from stimuli import (
@@ -23,6 +23,64 @@ RESPONSE_KEYS = {
     K_f: "match",
     K_j: "nonmatch"
 }
+
+#function to reuse for showing instructions, breaks and the completion screen
+def show_message(exp, heading, text):
+
+    # Create a screen displaying a heading and instructions
+    message = stimuli.TextScreen(
+        heading=heading,
+        text=text,
+        heading_colour=(0, 0, 0),
+        text_colour=(0, 0, 0),
+        background_colour=background_col,
+        heading_size=32,
+        text_size=24
+    )
+
+    message.present()
+
+    # Wait until participant presses space
+    exp.keyboard.wait(keys=[K_SPACE])
+
+#instructions function that participants see at beginning of experiment
+def show_instructions(exp):
+
+    show_message(
+        exp,
+        "Divided Attention Experiment",
+        "Two objects will appear on the screen.\n\n"
+        "Keep your eyes on the central fixation cross.\n\n"
+        "Two probes containing one or two grey segments "
+        "will briefly appear.\n\n"
+        "Compare the number of grey segments in each probe, "
+        "not in each object.\n\n"
+        "Once the pattern mask appears:\n"
+        "Press F if the probes have the same number of segments.\n"
+        "Press J if they have different numbers of segments.\n\n"
+        "Respond as accurately and quickly as possible.\n\n"
+        "Press SPACE to begin practice."
+    )
+
+#displays feedback for 1 second (only during practice trials)
+def show_feedback(exp, correct):
+
+    if correct == 1:
+        text = "Correct!"
+        colour = (0, 128, 0)
+    else:
+        text = "Incorrect"
+        colour = (200, 0, 0)
+
+    feedback = stimuli.TextLine(
+        text=text,
+        text_colour=colour,
+        text_size=32,
+        background_colour=background_col
+    )
+
+    feedback.present()
+    exp.clock.wait(1000)
 
 #counterbalances block order across participants (based on participant #)
 #determines open-first or closed-first block
@@ -162,6 +220,56 @@ def run_block(exp, closed, block_number, repetitions=1):
 
     return block_results
 
+#function to run practice trials
+#results not added to all_results bc final analysis shouldn't include practice results
+def run_practice(exp):
+
+    # Two practice phases with different probe durations
+    practice_durations = [3000, 300]
+
+    for duration in practice_durations:
+
+        if duration == 3000:
+            heading = "Practice - Slow"
+            text = (
+                "The probes will remain visible for 3 seconds.\n\n"
+                "Press F for matching or J for nonmatching.\n\n"
+                "Press SPACE to continue."
+            )
+        else:
+            heading = "Practice - Normal Speed"
+            text = (
+                "The probes will now appear for only 300 ms.\n\n"
+                "Press SPACE to continue."
+            )
+
+        show_message(exp, heading, text)
+
+        # Generate balanced practice trials
+        trials = generate_trials(closed=True, repetitions=1)
+
+        # Run the practice trials
+        for trial in trials:
+
+            result = run_trial(
+                exp,
+                closed=trial["closed"],
+                orientation=trial["orientation"],
+                location=trial["location"],
+                identity=trial["identity"],
+                probe_duration=duration
+            )
+
+            # Give feedback during practice only
+            show_feedback(exp, result["correct"])
+
+    show_message(
+        exp,
+        "Practice Complete",
+        "You will now begin the actual experiment.\n\n"
+        "You will no longer receive feedback.\n\n"
+        "Press SPACE to begin."
+    )
 
 
 def main():
@@ -177,14 +285,18 @@ def main():
         skip_ready_screen=True
     )
 
-    # Determine block order using participant ID
+    # Determine counterbalanced block order
     participant_id = exp.subject
     block_order = get_block_order(participant_id)
 
     print("Participant:", participant_id)
     print("Block order:", block_order)
 
-    # Store results from the entire experiment
+    # Show instructions and run practice trials
+    show_instructions(exp)
+    run_practice(exp)
+
+    # Store experimental results
     all_results = []
 
     # Run both closure blocks
@@ -200,13 +312,28 @@ def main():
             repetitions=1
         )
 
-        # Combine results from both blocks
-        #using extend() instead of append() to combine list of dicts into one continuous list
-        #instead of nested list -> easier for Nisan to save results into CSV later
         all_results.extend(block_results)
 
-    # Verify the total number of completed trials
+        # Display a break between the two blocks
+        if block_number < len(block_order):
+            show_message(
+                exp,
+                "Break",
+                "You have completed the first block.\n\n"
+                "Take a short break if needed.\n\n"
+                "Press SPACE when you are ready to continue."
+            )
+
+    # Verify the total number of experimental trials
     print("Total completed trials:", len(all_results))
+
+    # Display completion screen
+    show_message(
+        exp,
+        "Experiment Complete",
+        "Thank you for participating!\n\n"
+        "Press SPACE to exit."
+    )
 
     control.end()
 
