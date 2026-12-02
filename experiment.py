@@ -1,3 +1,8 @@
+#importing random to let us shuffle the trials
+import random
+
+#product automatically generates all possible combinations of experimental conditions
+from itertools import product
 
 from expyriment import design, control
 
@@ -19,9 +24,38 @@ RESPONSE_KEYS = {
     K_j: "nonmatch"
 }
 
+
+def generate_trials(closed, repetitions=1):
+
+    # Possible values for each experimental condition
+    orientations = ["vertical", "horizontal"]
+    locations = ["same", "different"]
+    identities = ["match", "nonmatch"]
+
+    trials = []
+
+    # Generate every combination of conditions
+    for orientation, location, identity in product(
+        orientations, locations, identities
+    ):
+        #repetitions determines how many times each unique combo appears in a block
+        for _ in range(repetitions):
+            trials.append({
+                "closed": closed,
+                "orientation": orientation,
+                "location": location,
+                "identity": identity
+            })
+
+    # Randomize the trial order
+    random.shuffle(trials)
+
+    return trials
+
+
 #function for code reusability across 100s of trials with different arguments
 #exp = experimental instance created in main(); closed = object closure (T/F)
-#orientation = vertical or horizontal; location = relationship btwn probe locations (same/diff)
+#orientation = vertical or horizontal; location = same object or diff object
 #identity = whether segment counts match (match/nonmatch); probe_duration = probe presentation duration
 def run_trial(exp, closed, orientation, location, identity,
               probe_duration=300):
@@ -85,6 +119,7 @@ def run_trial(exp, closed, orientation, location, identity,
     }
 
 
+
 def main():
     # Initialize the experiment
     exp = design.Experiment(
@@ -95,18 +130,25 @@ def main():
     control.initialize(exp)
     control.start(skip_ready_screen=True)
 
-    # Run one test trial and store its results
-    result = run_trial(
-        exp,
-        closed=True,
-        orientation="vertical",
-        location="same",
-        identity="nonmatch", 
-        probe_duration=300
-    )
+    # Generate 8 balanced, randomized trials
+    trials = generate_trials(closed=True, repetitions=1)
 
-    #Display trial results for testing
-    print(result)
+    # Run each trial
+    for trial_number, trial in enumerate(trials, start=1):
+
+        result = run_trial(
+            exp,
+            closed=trial["closed"],
+            orientation=trial["orientation"],
+            location=trial["location"],
+            identity=trial["identity"]
+        )
+
+        # Add trial number to the results
+        result["trial_number"] = trial_number
+
+        # Display results for testing
+        print(result)
 
     control.end()
 
