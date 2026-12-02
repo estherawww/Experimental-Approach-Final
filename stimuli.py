@@ -138,7 +138,7 @@ def make_probes(location, identity, orientation):
     positions = probe_positions(location)
     counts = probe_counts(identity)
 
-    for (center_x, end), n in zip(positions, counts)):
+    for (center_x, end), n in zip(positions, counts):
         probe_lines, sides = make_probe(center_x, n, orientation)
         lines += make_probe(center_x, end, n, orientation)
 
