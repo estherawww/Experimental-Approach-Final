@@ -24,6 +24,10 @@ RESPONSE_KEYS = {
     K_j: "nonmatch"
 }
 
+# Number of repetitions per condition in each block
+#easy to find if we want to change number of trials
+REPETITIONS = 1
+
 #function to reuse for showing instructions, breaks and the completion screen
 def show_message(exp, heading, text):
 
@@ -178,6 +182,8 @@ def run_trial(exp, closed, orientation, location, identity,
     exp.clock.wait(500)
 
     # Return trial information as a dictionary for Nisan's data-saving function to use
+    
+    # Return trial information for data collection
     return {
         "closure": "closed" if closed else "open",
         "orientation": orientation,
@@ -185,8 +191,12 @@ def run_trial(exp, closed, orientation, location, identity,
         "identity": identity,
         "response": response,
         "correct": correct,
-        "rt_ms": rt
+        "rt_ms": rt,
+        #added 2 new variables to verify which physical key was pressed and how long probes were presented
+        "response_key": "f" if key == K_f else "j",
+        "probe_duration_ms": probe_duration
     }
+
 
 #reusable function including 3 pieces of info for Nisan's data analysis: participant_id, block_number, trial_number
 def run_block(exp, closed, block_number, repetitions=1):
@@ -309,7 +319,7 @@ def main():
             exp,
             closed=closed,
             block_number=block_number,
-            repetitions=1
+            repetitions=REPETITIONS
         )
 
         all_results.extend(block_results)
@@ -337,6 +347,10 @@ def main():
 
     control.end()
 
+    # Return all experimental results for data saving 
+    # (so Nisan can retrieve results from another file)
+    return all_results
 
 if __name__ == "__main__":
-    main()
+    results = main()
+
