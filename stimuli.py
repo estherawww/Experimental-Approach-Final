@@ -139,15 +139,15 @@ def make_probes(location, identity, orientation):
     counts = probe_counts(identity)
 
     for (center_x, end), n in zip(positions, counts):
-        probe_lines, sides = make_probe(center_x, n, orientation)
-        lines += make_probe(center_x, end, n, orientation)
+        probe_lines, sides = make_probe(center_x, end, n, orientation)
+        lines += probe_lines
 
         # recording the actual stimulus characetristics
         objects.append(-1 if center_x < 0 else 1)
         ends.append(end)
         probe_sides.append(sides)
 
-        metadata = {
+    metadata = {
         "probe1_nseg": counts[0],
         "probe2_nseg": counts[1],
         "probe_object": "|".join(map(str, objects)),
