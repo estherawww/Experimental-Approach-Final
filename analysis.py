@@ -20,17 +20,19 @@ def load_data(data_dir=DATA_DIR):
     return data
 
 
-if __name__ == "__main__":
-    data = load_data()
-
 #How we check the design and the data
 def check_design(data):
     """Print trial counts per participant, block and condition, and warn if unbalanced."""
     print("\nTrials per participant and block (checks block order):")
     print(data.groupby(["subject_id", "block_number", "closure"]).size().to_string())
 
+    # Count trials for every possible combination, including combinations with 0 trials
+    factors = ["subject_id", "closure", "orientation", "location", "identity"]
+    all_combinations = pd.MultiIndex.from_product(
+        [sorted(data[f].unique()) for f in factors], names=factors)
+    counts = data.groupby(factors).size().reindex(all_combinations, fill_value=0)
+
     print("\nTrials per condition cell:")
-    counts = data.groupby(["subject_id", "closure", "orientation", "location", "identity"]).size()
     print(counts.unstack(["location", "identity"]).to_string())
 
     if counts.nunique() == 1:
