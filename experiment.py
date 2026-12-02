@@ -225,6 +225,11 @@ def run_block(exp, closed, block_number, repetitions=1):
         result["block_number"] = block_number
         result["trial_number"] = trial_number
 
+
+        # Save this trial to the data file immediately (Nisan)
+        #at this point the experiment has all the data we need, so the save_trial function goes here
+        save_trial(exp, result)
+
         # Store the trial results
         block_results.append(result)
 
