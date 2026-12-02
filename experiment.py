@@ -58,10 +58,13 @@ def show_instructions(exp):
         "Divided Attention Experiment",
         "Two objects will appear on the screen.\n\n"
         "Keep your eyes on the central fixation cross.\n\n"
-        "Two probes containing one or two grey segments "
+        "Two probes containing one or two white segments "
         "will briefly appear.\n\n"
-        "Compare the number of grey segments in each probe, "
-        "not in each object.\n\n"
+        "Each probe appears at one end of an object.\n"
+        "The two probes may appear on the same object "
+        "or on different objects.\n\n"
+        "Compare the number of white segments in the two probes, "
+        "not the two objects.\n\n"
         "Once the pattern mask appears:\n"
         "Press F if the probes have the same number of segments.\n"
         "Press J if they have different numbers of segments.\n\n"
@@ -144,9 +147,18 @@ def run_trial(exp, closed, orientation, location, identity,
         screen_size, closed, orientation
     )
 
-    probes = probe_screen(
+    # Generate the probe screen and retrieve stimulus metadata
+    probe_output = probe_screen(
         screen_size, closed, orientation, location, identity
     )
+
+    # Support both the old and updated stimuli.py
+    if isinstance(probe_output, tuple):
+        probes, probe_metadata = probe_output
+    else:
+        probes = probe_output
+        probe_metadata = {}
+
 
     mask = mask_screen(screen_size)
     blank = make_canvas(screen_size)
@@ -184,7 +196,8 @@ def run_trial(exp, closed, orientation, location, identity,
     blank.present()
     exp.clock.wait(500)
 
-    # Return trial information as a dictionary for Nisan's data-saving function to use
+    
+    # Return trial information for data collection
     return {
         "closure": "closed" if closed else "open",
         "orientation": orientation,
@@ -193,10 +206,11 @@ def run_trial(exp, closed, orientation, location, identity,
         "response": response,
         "correct": correct,
         "rt_ms": rt,
-        #added 2 new variables to verify which physical key was pressed and how long probes were presented
         "response_key": "f" if key == K_f else "j",
-        "probe_duration_ms": probe_duration
+        "probe_duration_ms": probe_duration,
+        **probe_metadata
     }
+
 
 
 #reusable function including 3 pieces of info for Nisan's data analysis: participant_id, block_number, trial_number
