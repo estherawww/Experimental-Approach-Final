@@ -40,6 +40,19 @@ def check_design(data):
     else:
         print("\nWARNING: condition cells have different numbers of trials")
 
+def accuracy_table(data):
+    """Percent correct per participant, closure and location, plus the same-object advantage."""
+    acc = data.groupby(["subject_id", "closure", "location"])["correct"].mean() * 100
+    acc = acc.unstack("location")
+    acc["same_object_advantage"] = acc["same"] - acc["different"]
+
+    print("\nAccuracy (% correct) per participant:")
+    print(acc.round(1).to_string())
+    return acc
+
+
 if __name__ == "__main__":
     data = load_data()
     check_design(data)
+    accuracy_table(data)
+    
