@@ -6,10 +6,17 @@ and summarizes accuracy by closure (open/closed) and location (same/different ob
 import glob
 import os
 
+import matplotlib.pyplot as plt
 import pandas as pd
+
 
 DATA_DIR = "data"
 RESULTS_DIR = "results"
+
+# Published accuracy (% correct), Scholl et al. (2005), Experiment 2
+PAPER = {"closed": {"same": 78.1, "different": 70.9},
+         "open": {"same": 78.0, "different": 73.5}}
+
 
 def load_data(data_dir=DATA_DIR):
     """Read every .xpd file in data_dir and combine them into one table."""
@@ -65,8 +72,52 @@ def save_results(acc):
           "open 78.0 same vs 73.5 different")
     return group_mean
 
+def plot_accuracy(acc):
+    """Plot % correct for same vs different object, one panel per closure condition."""
+    fig, axes = plt.subplots(1, 2, figsize=(9, 4.5), sharey=True)
+    x = [0, 1]
+    for ax, closure in zip(axes, ["closed", "open"]):
+        panel = acc.xs(closure, level="closure")
+
+        # one thin gray line per participant, labelled with their ID
+        for subject, row in panel.iterrows():
+            ax.plot(x, [row["same"], row["different"]], color="#9c9c9c",
+                    linewidth=1, marker="o", markersize=5)
+            ax.annotate(f"P{subject}", (1, row["different"]), xytext=(6, 0),
+                        textcoords="offset points", va="center", fontsize=8, color="#6b6b6b")
+
+        # group mean (blue) and the paper's values (orange, dashed)
+        mean = panel[["same", "different"]].mean()
+        ax.plot(x, mean.values, color="#257de0", linewidth=2.5, marker="o",
+                markersize=8, label="Our group mean")
+        paper = PAPER[closure]
+        ax.plot(x, [paper["same"], paper["different"]], color="#f47230", linewidth=2,
+                linestyle="--", marker="s", markersize=7, label="Scholl et al., (2005)")
+
+        # chance level, labels and styling
+        ax.axhline(50, color="#c4c4c4", linewidth=1, linestyle=":")
+        ax.set_title("Closed rectangles" if closure == "closed" else "Open lines (no closure)")
+        ax.set_xticks(x, ["Same object", "Different object"])
+        ax.set_xlim(-0.3, 1.45)
+        ax.set_ylim(0, 105)
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.grid(axis="y", color="#ececec", linewidth=0.8)
+        ax.set_axisbelow(True)
+
+    axes[0].set_ylabel("Accuracy (% correct)")
+    axes[0].text(1.42, 51, "chance", fontsize=8, color="#9c9c9c", ha="right", va="bottom")
+    axes[1].plot([], [], color="#9c9c9c", linewidth=1, marker="o", markersize=5,
+                 label="Individual participants")
+    axes[1].legend(loc="lower left", frameon=False, fontsize=9)
+
+    fig.tight_layout()
+    fig.savefig(f"{RESULTS_DIR}/accuracy_plot.png", dpi=200)
+    plt.close(fig)
+    print(f"\nPlot saved to {RESULTS_DIR}/accuracy_plot.png")
+
 if __name__ == "__main__":
     data = load_data()
     check_design(data)
     acc = accuracy_table(data)
     save_results(acc)
+    plot_accuracy(acc)
