@@ -14,9 +14,9 @@ probe_length = 45
 line_thickness = 6
 
 # colours
-background_col = (255,255,255)
+probe_col = (255,255,255)
 object_col = (0,0,0)
-probe_col = (128,128,128) # grey
+background_col = (128,128,128) # grey
 fixation_col = (0,0,0)
 mask_col = (0,0,0)
 
