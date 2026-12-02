@@ -80,7 +80,7 @@ def make_objects(closed, orientation):
 # PROBES
 def make_probe(center_x, end, n_seg, orientation):
     '''
-    Function that returns a probe of 1 or 2 segments
+    Function that returns a probe of 1 or 2 segments and info on what side the probe was on
     end can be +1 for top (or right if horizontal) or -1 for bottom (or left) (direction multipliers)
     n_seg is the number of brightened segments in this probe: 1 (one of the two lines) or 2 (both lines)
     '''
@@ -95,7 +95,7 @@ def make_probe(center_x, end, n_seg, orientation):
     for s in sides:
         x = center_x + s * half_width
         lines.append(make_line((x, end * half_length), (x, end * (half_length - probe_length)), probe_col, orientation))
-    return lines
+    return lines, sides
 
 def probe_counts(identity):
     '''
@@ -127,11 +127,38 @@ def probe_positions(location):
 def make_probes(location, identity, orientation):
     '''
     Function that draws the probes according to the decisions about number of segments, on same or differnet object, and on same or different lines
+    It also records the characteristics of the probes for the datafile
     '''
     lines = []
-    for (center_x, end), n in zip(probe_positions(location), probe_counts(identity)):
+    objects = []
+    ends = []
+    probe_sides = []
+
+    # generate positions and  segment counts
+    positions = probe_positions(location)
+    counts = probe_counts(identity)
+
+    for (center_x, end), n in zip(positions, counts)):
+        probe_lines, sides = make_probe(center_x, n, orientation)
         lines += make_probe(center_x, end, n, orientation)
-    return lines
+
+        # recording the actual stimulus characetristics
+        objects.append(-1 if center_x < 0 else 1)
+        ends.append(end)
+        probe_sides.append(sides)
+
+        metadata = {
+        "probe1_nseg": counts[0],
+        "probe2_nseg": counts[1],
+        "probe_object": "|".join(map(str, objects)),
+        "probe_end": "|".join(map(str, ends)),
+        "probe_lines": "|".join(
+            "+".join(map(str, sides))
+            for sides in probe_sides
+        )
+    }
+
+    return lines, metadata
 
 # FIXATION CROSS
 def make_fixation():
@@ -170,7 +197,9 @@ def objects_screen(screen_size, closed, orientation):
 
 # screen with fixation, objects, and probes
 def probe_screen(screen_size, closed, orientation, location, identity):
-    return make_canvas(screen_size, make_objects(closed, orientation), make_probes(location, identity, orientation), [make_fixation()])
+    probes, metadata = make_probes(location, identity, orientation)
+    canvas = make_canvas(screen_size, make_objects(closed, orientation), probes, [make_fixation()])
+    return canvas, metadata
 
 # screen with mask
 def mask_screen(screen_size):
