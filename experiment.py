@@ -26,7 +26,7 @@ RESPONSE_KEYS = {
 
 # Number of repetitions per condition in each block
 #easy to find if we want to change number of trials
-REPETITIONS = 1
+REPETITIONS = 2
 
 #function to reuse for showing instructions, breaks and the completion screen
 def show_message(exp, heading, text):
