@@ -1,1 +1,3 @@
-
+expyriment
+pandas
+matplotlib

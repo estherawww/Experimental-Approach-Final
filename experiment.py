@@ -18,6 +18,9 @@ from stimuli import (
     background_col
 )
 
+# Import data-saving functions (Nisan)
+from data import setup_data_file, save_trial
+
 # Response key mapping, uses dictionary to translate keyboard response into meaningful response
 RESPONSE_KEYS = {
     K_f: "match",
@@ -220,6 +223,11 @@ def run_block(exp, closed, block_number, repetitions=1):
         result["block_number"] = block_number
         result["trial_number"] = trial_number
 
+
+        # Save this trial to the data file immediately (Nisan)
+        #at this point the experiment has all the data we need, so the save_trial function goes here
+        save_trial(exp, result)
+
         # Store the trial results
         block_results.append(result)
 
@@ -293,6 +301,11 @@ def main():
     # Determine counterbalanced block order
     participant_id = exp.subject
     block_order = get_block_order(participant_id)
+
+
+    # Create the data file header (column names, block order, screen size)
+    # I wrote this here because the block order has to be known first (it's written into the header)
+    setup_data_file(exp, block_order)
 
     print("Participant:", participant_id)
     print("Block order:", block_order)
