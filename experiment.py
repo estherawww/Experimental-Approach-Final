@@ -18,6 +18,9 @@ from stimuli import (
     background_col
 )
 
+# Import data-saving functions (Nisan)
+from data import setup_data_file, save_trial
+
 # Response key mapping, uses dictionary to translate keyboard response into meaningful response
 RESPONSE_KEYS = {
     K_f: "match",
