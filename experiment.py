@@ -182,8 +182,6 @@ def run_trial(exp, closed, orientation, location, identity,
     exp.clock.wait(500)
 
     # Return trial information as a dictionary for Nisan's data-saving function to use
-    
-    # Return trial information for data collection
     return {
         "closure": "closed" if closed else "open",
         "orientation": orientation,
@@ -224,9 +222,6 @@ def run_block(exp, closed, block_number, repetitions=1):
 
         # Store the trial results
         block_results.append(result)
-
-        # Display results for testing
-        print(result)
 
     return block_results
 
@@ -352,5 +347,5 @@ def main():
     return all_results
 
 if __name__ == "__main__":
-    results = main()
+    main()
 
