@@ -1,0 +1,45 @@
+#Expyriment 1.0.1 (Python 3.11.14), .xpd-file, coding: cp1252
+#date: Wed Dec 02 2026 21:33:28
+#--EXPERIMENT INFO
+#e mainfile: experiment.py
+#e sha1: 04fbfd
+#e modules: stimuli.py (15299f), data.py (56497c)
+#e Experiment: Experiment 2 - Divided Attention
+#e no between subject factors
+#--SUBJECT INFO
+#s id: 2
+#s block_order: open-closed
+#s screen_size_px: (1920, 1080)
+subject_id,block_number,trial_number,closure,orientation,location,identity,probe1_nseg,probe2_nseg,probe_object,probe_end,probe_lines,response_key,response,correct,rt_ms,probe_duration_ms
+2,1,1,open,horizontal,same,match,2,2,1|1,1|-1,-1+1|-1+1,f,match,1,190,300
+2,1,2,open,vertical,same,nonmatch,1,2,1|1,1|-1,-1|-1+1,j,nonmatch,1,128,300
+2,1,3,open,horizontal,different,nonmatch,1,2,-1|1,-1|-1,1|-1+1,j,nonmatch,1,213,300
+2,1,4,open,vertical,different,match,2,2,-1|1,1|1,-1+1|-1+1,f,match,1,119,300
+2,1,5,open,horizontal,different,nonmatch,1,2,-1|1,1|1,1|-1+1,j,nonmatch,1,118,300
+2,1,6,open,vertical,same,match,2,2,-1|-1,1|-1,-1+1|-1+1,f,match,1,71,300
+2,1,7,open,horizontal,same,nonmatch,1,2,-1|-1,1|-1,-1|-1+1,f,match,0,236,300
+2,1,8,open,vertical,same,match,1,1,1|1,1|-1,-1|-1,f,match,1,331,300
+2,1,9,open,horizontal,different,match,1,1,-1|1,-1|-1,1|-1,f,match,1,152,300
+2,1,10,open,vertical,same,nonmatch,1,2,-1|-1,1|-1,-1|-1+1,j,nonmatch,1,177,300
+2,1,11,open,vertical,different,match,1,1,-1|1,1|1,1|-1,f,match,1,309,300
+2,1,12,open,horizontal,different,match,2,2,-1|1,1|1,-1+1|-1+1,f,match,1,315,300
+2,1,13,open,vertical,different,nonmatch,2,1,-1|1,1|1,-1+1|-1,j,nonmatch,1,207,300
+2,1,14,open,vertical,different,nonmatch,2,1,-1|1,-1|-1,-1+1|1,f,match,0,154,300
+2,1,15,open,horizontal,same,match,2,2,1|1,1|-1,-1+1|-1+1,f,match,1,294,300
+2,1,16,open,horizontal,same,nonmatch,1,2,-1|-1,1|-1,1|-1+1,j,nonmatch,1,241,300
+2,2,1,closed,horizontal,different,match,2,2,-1|1,1|1,-1+1|-1+1,f,match,1,386,300
+2,2,2,closed,horizontal,same,match,2,2,-1|-1,1|-1,-1+1|-1+1,f,match,1,302,300
+2,2,3,closed,vertical,different,match,1,1,-1|1,-1|-1,-1|1,f,match,1,369,300
+2,2,4,closed,horizontal,same,nonmatch,2,1,-1|-1,1|-1,-1+1|1,j,nonmatch,1,204,300
+2,2,5,closed,horizontal,same,match,2,2,1|1,1|-1,-1+1|-1+1,f,match,1,146,300
+2,2,6,closed,vertical,different,nonmatch,2,1,-1|1,1|1,-1+1|-1,j,nonmatch,1,701,300
+2,2,7,closed,horizontal,same,nonmatch,2,1,1|1,1|-1,-1+1|-1,j,nonmatch,1,187,300
+2,2,8,closed,horizontal,different,nonmatch,2,1,-1|1,1|1,-1+1|-1,f,match,0,214,300
+2,2,9,closed,vertical,same,nonmatch,1,2,-1|-1,1|-1,-1|-1+1,j,nonmatch,1,197,300
+2,2,10,closed,vertical,same,nonmatch,2,1,-1|-1,1|-1,-1+1|1,j,nonmatch,1,141,300
+2,2,11,closed,horizontal,different,nonmatch,1,2,-1|1,-1|-1,-1|-1+1,j,nonmatch,1,161,300
+2,2,12,closed,vertical,different,nonmatch,2,1,-1|1,-1|-1,-1+1|1,j,nonmatch,1,352,300
+2,2,13,closed,vertical,different,match,1,1,-1|1,-1|-1,-1|1,f,match,1,170,300
+2,2,14,closed,vertical,same,match,1,1,-1|-1,1|-1,1|1,f,match,1,100,300
+2,2,15,closed,vertical,same,match,1,1,1|1,1|-1,1|1,f,match,1,349,300
+2,2,16,closed,horizontal,different,match,1,1,-1|1,-1|-1,-1|1,f,match,1,283,300

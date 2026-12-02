@@ -1,0 +1,7 @@
+subject_id,closure,different,same,same_object_advantage
+1,closed,100.0,100.0,0.0
+1,open,100.0,100.0,0.0
+2,closed,87.5,100.0,12.5
+2,open,87.5,87.5,0.0
+3,closed,87.5,87.5,0.0
+3,open,87.5,87.5,0.0
