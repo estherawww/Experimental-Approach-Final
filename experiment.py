@@ -24,7 +24,19 @@ RESPONSE_KEYS = {
     K_j: "nonmatch"
 }
 
+#counterbalances block order across participants (based on participant #)
+#determines open-first or closed-first block
+def get_block_order(participant_id):
 
+    # Odd participant IDs: closed first
+    if participant_id % 2 == 1:
+        return [True, False]
+
+    # Even participant IDs: open first
+    else:
+        return [False, True]
+
+#creates 8 balanced trial combinations per block
 def generate_trials(closed, repetitions=1):
 
     # Possible values for each experimental condition
@@ -53,8 +65,8 @@ def generate_trials(closed, repetitions=1):
     return trials
 
 
-#function for code reusability across 100s of trials with different arguments
-#exp = experimental instance created in main(); closed = object closure (T/F)
+# Presents stimuli, records and scores response
+# #exp = experimental instance created in main(); closed = object closure (T/F)
 #orientation = vertical or horizontal; location = same object or diff object
 #identity = whether segment counts match (match/nonmatch); probe_duration = probe presentation duration
 def run_trial(exp, closed, orientation, location, identity,
@@ -118,22 +130,15 @@ def run_trial(exp, closed, orientation, location, identity,
         "rt_ms": rt
     }
 
+#reusable function including 3 pieces of info for Nisan's data analysis: participant_id, block_number, trial_number
+def run_block(exp, closed, block_number, repetitions=1):
 
+    # Generate balanced trials for this block
+    trials = generate_trials(closed, repetitions)
 
-def main():
-    # Initialize the experiment
-    exp = design.Experiment(
-        name="Experiment 2 - Divided Attention",
-        background_colour=background_col
-    )
+    # Store results from all trials in the block
+    block_results = []
 
-    control.initialize(exp)
-    control.start(skip_ready_screen=True)
-
-    # Generate 8 balanced, randomized trials
-    trials = generate_trials(closed=True, repetitions=1)
-
-    # Run each trial
     for trial_number, trial in enumerate(trials, start=1):
 
         result = run_trial(
@@ -144,11 +149,64 @@ def main():
             identity=trial["identity"]
         )
 
-        # Add trial number to the results
+        # Add participant and presentation information
+        result["participant_id"] = exp.subject
+        result["block_number"] = block_number
         result["trial_number"] = trial_number
+
+        # Store the trial results
+        block_results.append(result)
 
         # Display results for testing
         print(result)
+
+    return block_results
+
+
+
+def main():
+    # Initialize the experiment
+    exp = design.Experiment(
+        name="Experiment 2 - Divided Attention",
+        background_colour=background_col
+    )
+
+    control.initialize(exp)
+    control.start(
+        auto_create_subject_id=False,
+        skip_ready_screen=True
+    )
+
+    # Determine block order using participant ID
+    participant_id = exp.subject
+    block_order = get_block_order(participant_id)
+
+    print("Participant:", participant_id)
+    print("Block order:", block_order)
+
+    # Store results from the entire experiment
+    all_results = []
+
+    # Run both closure blocks
+    for block_number, closed in enumerate(block_order, start=1):
+
+        print("Starting block:", block_number)
+        print("Closed objects:", closed)
+
+        block_results = run_block(
+            exp,
+            closed=closed,
+            block_number=block_number,
+            repetitions=1
+        )
+
+        # Combine results from both blocks
+        #using extend() instead of append() to combine list of dicts into one continuous list
+        #instead of nested list -> easier for Nisan to save results into CSV later
+        all_results.extend(block_results)
+
+    # Verify the total number of completed trials
+    print("Total completed trials:", len(all_results))
 
     control.end()
 
