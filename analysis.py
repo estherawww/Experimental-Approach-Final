@@ -79,13 +79,19 @@ def plot_accuracy(acc):
     for ax, closure in zip(axes, ["closed", "open"]):
         panel = acc.xs(closure, level="closure")
 
-        # one thin gray line per participant, labelled with their ID
-        for subject, row in panel.iterrows():
-            ax.plot(x, [row["same"], row["different"]], color="#9c9c9c",
-                    linewidth=1, marker="o", markersize=5)
-            ax.annotate(f"P{subject}", (1, row["different"]), xytext=(6, 0),
-                        textcoords="offset points", va="center", fontsize=8, color="#6b6b6b")
+                # one thin gray line per participant, shifted slightly sideways
+        # so that participants with identical scores stay visible
+        n = len(panel)
+        for i, (subject, row) in enumerate(panel.iterrows()):
+            shift = (i - (n - 1) / 2) * 0.04
+            ax.plot([x[0] + shift, x[1] + shift], [row["same"], row["different"]],
+                    color="#9c9c9c", linewidth=1, marker="o", markersize=5)
 
+        # one label per score: participants with the same score share it ("P2, P3")
+        for value, group in panel.groupby("different"):
+            names = ", ".join(f"P{subject}" for subject in group.index)
+            ax.annotate(names, (1 + (n - 1) / 2 * 0.04, value), xytext=(6, 0),
+                        textcoords="offset points", va="center", fontsize=8, color="#6b6b6b")
         # group mean (blue) and the paper's values (orange, dashed)
         mean = panel[["same", "different"]].mean()
         ax.plot(x, mean.values, color="#257de0", linewidth=2.5, marker="o",
